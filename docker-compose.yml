@@ -1,0 +1,30 @@
+services:
+  voice-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voice-ai
+    # Secrets live in .env (gitignored). Copy .env.example to .env first.
+    env_file:
+      - .env
+    environment:
+      # Must be 0.0.0.0 inside the container or the published port is unreachable.
+      SERVER_HOST: 0.0.0.0
+      # Bind mounts on Docker Desktop (macOS/Windows) don't always deliver
+      # filesystem events, so poll for changes to make --reload reliable.
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      # HOST_PORT:CONTAINER_PORT. Host port defaults to 8001 because 5000 is
+      # taken by macOS AirPlay Receiver and 8000 is commonly used by other
+      # local services. Override with HOST_PORT=xxxx in .env if needed.
+      - "${HOST_PORT:-8001}:${SERVER_PORT:-8000}"
+    volumes:
+      # Mount source code so edits on the host trigger uvicorn reload.
+      - ./app:/srv/app
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port ${SERVER_PORT:-8000}
+      --reload
+      --reload-dir /srv/app
+    restart: unless-stopped

@@ -1,0 +1,25 @@
+# Secrets: injected at runtime via env_file, never baked into the image
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# VCS / IDE
+.git/
+.gitignore
+.cursor/
+.vscode/
+.idea/
+
+# Docs and local artefacts not needed at runtime
+*.md
+*.log
+*.wav
+*.mp3
+*.pcm
+.DS_Store
